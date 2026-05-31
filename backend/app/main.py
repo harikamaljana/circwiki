@@ -6,13 +6,17 @@ from sqlalchemy import text
 
 from app.database import AsyncSessionLocal
 from app.routers import matches, players, series, users
+from app.scheduler import scheduler
+from app.services import playwright_client
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Phase 2: Playwright browser init and scheduler start go here
+    await playwright_client.start()
+    scheduler.start()
     yield
-    # Phase 2: Playwright browser close and scheduler shutdown go here
+    scheduler.shutdown(wait=False)
+    await playwright_client.stop()
 
 
 app = FastAPI(title="CricWiki API", version="1.0.0", lifespan=lifespan)
